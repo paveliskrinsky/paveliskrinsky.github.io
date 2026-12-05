@@ -45,6 +45,7 @@
   --muted: light-dark(#6e5872, #b39bc4);
   --acid: #ff4fa3;
   --accent: light-dark(#c4146e, #ff4fa3);
+  --button-pink: light-dark(#e9a6bf, #d987ad);
   --violet: light-dark(#7a2fd6, #b685ff);
   --cyan: light-dark(#0a8f86, #2ee6d6);
   --sun: light-dark(#d9621a, #ffa94d);
@@ -297,7 +298,7 @@ strong {
   margin-top: 2rem;
   padding: 0 26px;
   border-radius: 999px;
-  background: var(--acid);
+  background: var(--button-pink);
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
@@ -305,7 +306,7 @@ strong {
 }
 
 .btn:hover {
-  box-shadow: 0 10px 40px -8px rgba(255, 79, 163, .55);
+  box-shadow: 0 10px 40px -8px rgba(217, 135, 173, .38);
   transform: translateY(-2px);
 }
 

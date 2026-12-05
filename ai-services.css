@@ -213,8 +213,8 @@
 
 #parse-brief,
 .demo .actions button:first-child {
-  border-color: var(--acid);
-  background: var(--acid);
+  border-color: var(--button-pink);
+  background: var(--button-pink);
   color: var(--ink);
 }
 
