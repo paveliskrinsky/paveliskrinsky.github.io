@@ -28,36 +28,44 @@ def public_files():
                 yield asset
 
 
+def stage_site(staging):
+    site = staging / OUTPUT.name
+    archive = staging / ARCHIVE.name
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
+        for source in public_files():
+            target = site / source.relative_to(ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copy2(source, target)
+            bundle.write(target, target.relative_to(staging))
+    with ZipFile(archive) as bundle:
+        if bundle.testzip() is not None:
+            raise ValueError("ZIP verification failed")
+        count = len(bundle.namelist())
+    return site, archive, count
+
+
+def publish_site(staging, site, archive):
+    previous = staging / "previous"
+    if OUTPUT.exists():
+        OUTPUT.rename(previous)
+    try:
+        site.rename(OUTPUT)
+        try:
+            archive.replace(ARCHIVE)
+        except OSError:
+            OUTPUT.rename(site)
+            raise
+    except OSError:
+        if previous.exists():
+            previous.rename(OUTPUT)
+        raise
+
+
 def main():
     with TemporaryDirectory(dir=ROOT) as temporary:
         staging = Path(temporary)
-        site = staging / OUTPUT.name
-        archive = staging / ARCHIVE.name
-        with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
-            for source in public_files():
-                target = site / source.relative_to(ROOT)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                copy2(source, target)
-                bundle.write(target, target.relative_to(staging))
-        with ZipFile(archive) as bundle:
-            if bundle.testzip() is not None:
-                raise ValueError("ZIP verification failed")
-            count = len(bundle.namelist())
-
-        previous = staging / "previous"
-        if OUTPUT.exists():
-            OUTPUT.rename(previous)
-        try:
-            site.rename(OUTPUT)
-            try:
-                archive.replace(ARCHIVE)
-            except OSError:
-                OUTPUT.rename(site)
-                raise
-        except OSError:
-            if previous.exists():
-                previous.rename(OUTPUT)
-            raise
+        site, archive, count = stage_site(staging)
+        publish_site(staging, site, archive)
 
     print(f"{ARCHIVE.name}: {count} files, {ARCHIVE.stat().st_size:,} bytes")
 
